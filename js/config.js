@@ -32,7 +32,7 @@
 /** @type {Readonly<AppConfig>} */
 export const APP_CONFIG = Object.freeze({
   to: 'My Love, Henry',
-  from: 'Me',
+  from: 'eelyn',
   title: 'Happy Anniversary',
   introLine: 'especially for you',
   togetherSince: '2025-12-18',
@@ -41,11 +41,11 @@ export const APP_CONFIG = Object.freeze({
   finaleMessage: 'Every song here is a little piece of us. Thank you for another year — here’s to forever.',
 
   tracks: Object.freeze([
-    { title: 'Love Frequency',   src: 'songs/love-frequency.mp3' },
     { title: 'Heartbeat',        src: 'songs/heartbeat.mp3' },
+    { title: 'Spring Snow',      src: 'songs/spring-snow.mp3' },
     { title: 'You\'re My Garden', src: 'songs/youre-my-garden.mp3' },
-    { title: 'I Fall In Love',   src: 'songs/i-fall-in-love.mp3' },
     { title: 'Say Yes',          src: 'songs/say-yes.mp3' },
+    { title: 'I Fall In Love',   src: 'songs/i-fall-in-love.mp3' },
     // Add more songs below — copy a line, drop the mp3 into /songs, done:
     // { title: 'Song Title', src: 'songs/song6.mp3', cover: 'covers/song6.jpg' },
   ]),

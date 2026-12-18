@@ -87,7 +87,11 @@ export class AudioService extends EventEmitter {
     this.#gain = ctx.createGain();
     this.#analyser = ctx.createAnalyser();
     this.#analyser.fftSize = FFT_SIZE;
-    this.#analyser.smoothingTimeConstant = 0.8;
+    this.#analyser.smoothingTimeConstant = 0.6;
+    // Headroom: loud modern masters otherwise pin the low end at the top of the scale,
+    // which hides the beats.
+    this.#analyser.minDecibels = -85;
+    this.#analyser.maxDecibels = -12;
     this.#freq = new Uint8Array(this.#analyser.frequencyBinCount);
     source.connect(this.#analyser);
     this.#analyser.connect(this.#gain);
@@ -197,7 +201,8 @@ export class AudioService extends EventEmitter {
     }
     this.#analyser.getByteFrequencyData(this.#freq);
     const bins = this.#freq.length;
-    const bass = bandEnergy(this.#freq, 1, Math.max(3, Math.floor(bins * 0.06)));
+    // ~80–430 Hz (kick drum and bass) at 44.1 kHz with a 512-point FFT.
+    const bass = bandEnergy(this.#freq, 1, Math.max(3, Math.round(bins * 0.02)));
     const level = bandEnergy(this.#freq, 0, Math.floor(bins * 0.7));
     return { freq: this.#freq, level, bass, beat: this.#beat.update(bass, dt), live: true };
   }

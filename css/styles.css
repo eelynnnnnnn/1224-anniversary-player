@@ -166,8 +166,8 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
   margin: 0;
   font-family: var(--font-script);
   font-weight: 400;
-  font-size: clamp(2.8rem, 11vw, 5rem);
-  line-height: 1.1;
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  line-height: 1.15;
   color: var(--ink);
   animation: soft-in 1.4s var(--ease-out) both 0.2s;
 }
