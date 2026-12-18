@@ -8,10 +8,8 @@ import { EventEmitter } from '../core/event-emitter.js';
  * @property {number} index      0-based position.
  * @property {string} number     Display number, e.g. "01".
  * @property {string} title
- * @property {string} artist
  * @property {string} src
  * @property {string} cover      '' when none.
- * @property {string} note       '' when none.
  * @property {'blue'|'yellow'} label
  */
 
@@ -70,10 +68,8 @@ export class PlaylistModel extends EventEmitter {
       index: i,
       number: String(i + 1).padStart(2, '0'),
       title: t.title.trim(),
-      artist: (t.artist ?? '').trim(),
       src: t.src.trim(),
       cover: (t.cover ?? '').trim(),
-      note: (t.note ?? '').trim(),
       label,
     };
   }

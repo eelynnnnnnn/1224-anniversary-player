@@ -11,16 +11,14 @@
 /**
  * @typedef {Object} TrackConfig
  * @property {string} title          Song title shown on the label + tracklist.
- * @property {string} artist         Artist name.
  * @property {string} src            Path to the mp3, relative to index.html (e.g. "songs/01.mp3").
  * @property {string} [cover]        Optional square image path (e.g. "covers/01.jpg").
- * @property {string} [note]         Optional handwritten-style note shown while this song plays.
  * @property {'blue'|'yellow'} [label] Optional vinyl label colour. Alternates automatically if omitted.
  */
 
 /**
  * @typedef {Object} AppConfig
- * @property {string} to                 Who it's for.
+ * @property {string} to                 Who it's for (shown on the record sleeve: "for …").
  * @property {string} from               Who it's from.
  * @property {string} title              Big script heading.
  * @property {string} introLine          Line on the tap-to-open screen.
@@ -33,7 +31,7 @@
 
 /** @type {Readonly<AppConfig>} */
 export const APP_CONFIG = Object.freeze({
-  to: 'My Love',
+  to: 'My Love, Henry',
   from: 'Me',
   title: 'Happy Anniversary',
   introLine: 'especially for you',
@@ -43,13 +41,12 @@ export const APP_CONFIG = Object.freeze({
   finaleMessage: 'Every song here is a little piece of us. Thank you for another year — here’s to forever.',
 
   tracks: Object.freeze([
-    { title: 'Love Frequency', artist: '', src: 'songs/love-frequency.mp3' }, // ← add the artist name
-    { title: 'Heartbeat', artist: 'SURAN', src: 'songs/heartbeat.mp3', note: 'this one sounds like us' },
-    { title: 'You\'re My Garden', artist: '', src: 'songs/youre-my-garden.mp3', note: 'you make everything bloom' }, // ← add the artist name
-    { title: 'I Fall In Love', artist: 'feat. Obroject', src: 'songs/i-fall-in-love.mp3', note: 'and I still do, every day' }, // ← add the main artist
-    { title: 'Say Yes', artist: '', src: 'songs/say-yes.mp3' }, // ← add the artist name
+    { title: 'Love Frequency',   src: 'songs/love-frequency.mp3' },
+    { title: 'Heartbeat',        src: 'songs/heartbeat.mp3' },
+    { title: 'You\'re My Garden', src: 'songs/youre-my-garden.mp3' },
+    { title: 'I Fall In Love',   src: 'songs/i-fall-in-love.mp3' },
+    { title: 'Say Yes',          src: 'songs/say-yes.mp3' },
     // Add more songs below — copy a line, drop the mp3 into /songs, done:
-    // { title: 'Song Title', artist: 'Artist', src: 'songs/song2.mp3', note: 'optional little note' },
-    // { title: 'Song Title', artist: 'Artist', src: 'songs/song3.mp3', cover: 'covers/song3.jpg' },
+    // { title: 'Song Title', src: 'songs/song6.mp3', cover: 'covers/song6.jpg' },
   ]),
 });

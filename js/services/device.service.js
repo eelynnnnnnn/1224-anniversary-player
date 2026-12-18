@@ -60,7 +60,7 @@ export class MediaSessionService {
   }
 
   /**
-   * @param {{ title: string, artist: string, cover: string }} track
+   * @param {{ title: string, cover: string }} track
    * @param {string} album
    */
   setTrack(track, album) {
@@ -69,7 +69,6 @@ export class MediaSessionService {
     try {
       ms.metadata = new MediaMetadata({
         title: track.title,
-        artist: track.artist,
         album,
         artwork: track.cover ? [{ src: new URL(track.cover, document.baseURI).href, sizes: '512x512' }] : [],
       });

@@ -45,6 +45,7 @@ export class AppController {
   /** @type {number} */ #flow = 0;
   /** @type {number} */ #lastFrame = 0;
   /** @type {number} */ #rafId = 0;
+  /** @type {boolean} */ #probed = false;
 
   /** @param {AppDeps} deps */
   constructor(deps) {
@@ -58,7 +59,6 @@ export class AppController {
     const days = daysSince(config.togetherSince);
     playerView.renderMeta({
       title: config.title,
-      subtitle: `${playlist.size} songs for ${config.to}  /  made with love by ${config.from}`,
       daysText: days != null ? `${days} days` : null,
       finaleMessage: config.finaleMessage,
       from: config.from,
@@ -69,7 +69,8 @@ export class AppController {
 
     // Model → View
     playlist.on('duration', ({ index, seconds }) => playerView.setDuration(index, formatTime(seconds)));
-    void this.#probeAllDurations();
+    // Song 1 starts downloading now, while the intro is on screen.
+    audio.prepare(playlist.current.src);
 
     // View → Controller
     introView.bindOpen((origin) => void this.#handleOpen(origin));
@@ -157,16 +158,14 @@ export class AppController {
     if (!state.transition(PlayerStatus.TRANSITIONING)) return;
     const token = ++this.#flow;
 
-    const unlocking = audio.unlock(playlist.current.src); // synchronous part runs inside the gesture
-    this.#d.particlesView.burst(origin.x, origin.y, { count: 40, power: 1.1 });
-    document.documentElement.style.setProperty('--reveal-x', `${origin.x}px`);
-    document.documentElement.style.setProperty('--reveal-y', `${origin.y}px`);
+    audio.unlock(); // synchronous, inside the gesture — never waits on the network
+    this.#d.particlesView.burst(origin.x, origin.y, { count: 30, power: 1.1 });
 
-    await Promise.all([introView.playOpenAnimation(), unlocking]);
+    await introView.playOpenAnimation();
     await playerView.playEntrance();
     introView.destroy();
     this.#d.particlesView.startAmbient();
-    this.#d.particlesView.shower({ count: 30 });
+    this.#d.particlesView.shower({ count: 20 });
     playerView.announceTrack(playlist.current);
     void wakeLock.request();
     if (token !== this.#flow) return;
@@ -243,6 +242,12 @@ export class AppController {
     audio.fadeIn(FADE_IN_MS);
     state.transition(PlayerStatus.PLAYING);
     mediaSession.setPlaying(true);
+
+    // Only once music is flowing, read the other songs' lengths — never compete with song 1's download.
+    if (!this.#probed) {
+      this.#probed = true;
+      setTimeout(() => void this.#probeAllDurations(), 4000);
+    }
   }
 
   async #handleEnded() {
@@ -330,6 +335,8 @@ export class AppController {
     const { playlist, probeDuration } = this.#d;
     // Sequential keeps mobile bandwidth free for the song that's actually playing.
     for (const track of playlist.tracks) {
+      // The loaded song reports its own length; a second connection to the same file can stall playback.
+      if (track.index === playlist.index || playlist.getDuration(track.index) != null) continue;
       const seconds = await probeDuration(track.src);
       if (seconds != null) playlist.setDuration(track.index, seconds);
     }

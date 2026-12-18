@@ -9,12 +9,33 @@
  * @property {string} color
  */
 
-const BAR_COUNT = 72;
+const BAR_COUNT = 72;          // frequency bands (mirrored so the loop joins seamlessly)
+const WAVE_POINTS = 180;       // resolution of each wave line
 const COLORS = Object.freeze({ blue: '#8fb8e6', yellow: '#f2d27a', blueDeep: '#5f8fc9', yellowDeep: '#e2b54a' });
 
 /**
- * VisualizerView — radial frequency bars + beat hearts around the vinyl,
- * drawn on a canvas. Receives numbers, draws pixels. No audio access.
+ * @typedef {Object} WaveLine
+ * @property {string} color
+ * @property {number} width      line width as a fraction of the stage
+ * @property {number} alpha
+ * @property {number} gain       how far the music pushes this line out (fraction of amp; negative = inward)
+ * @property {number} offset     radial offset from the base radius (fraction of stage)
+ * @property {number} ripples    number of gentle ripples around the circle
+ * @property {number} speed      ripple travel speed (rad/s)
+ * @property {number} spin       slow rotation of the whole line (rad/s)
+ * @property {number} shift      phase shift when sampling the bands (keeps lines from overlapping)
+ */
+
+/** @type {ReadonlyArray<WaveLine>} */
+const WAVE_LINES = Object.freeze([
+  { color: COLORS.blueDeep,   width: 0.0042, alpha: 0.9,  gain: 1.0,  offset: 0.0,    ripples: 5, speed: 0.9,  spin: 0.05,  shift: 0 },
+  { color: COLORS.yellowDeep, width: 0.0036, alpha: 0.85, gain: 0.8,  offset: 0.008,  ripples: 7, speed: -1.2, spin: -0.04, shift: 0.45 },
+  { color: COLORS.blue,       width: 0.0026, alpha: 0.6,  gain: 0.55, offset: 0.018,  ripples: 9, speed: 1.6,  spin: 0.03,  shift: 0.9 },
+]);
+
+/**
+ * VisualizerView — fine, flowing wave lines around the vinyl that ripple with
+ * the music, plus beat hearts. Receives numbers, draws pixels. No audio access.
  */
 export class VisualizerView {
   /** @type {HTMLCanvasElement} */ #canvas;
@@ -64,36 +85,32 @@ export class VisualizerView {
 
     const cx = w / 2;
     const cy = h / 2;
-    // Canvas is 1.3x the stage; the ring sits at ~0.485 of the stage.
+    // Canvas is 1.3x the stage; the vinyl edge sits at ~0.445 of the stage.
     const stage = Math.min(w, h) / 1.3;
-    const r0 = stage * 0.505;
-    const maxLen = stage * 0.11;
+    const r0 = stage * 0.478;
+    const amp = stage * 0.06;
 
     this.#updateBars(freq, live, active);
 
     // Soft glow that breathes with loudness.
-    const glow = ctx.createRadialGradient(cx, cy, r0 * 0.9, cx, cy, r0 + maxLen * 1.6);
+    const glow = ctx.createRadialGradient(cx, cy, r0 * 0.9, cx, cy, r0 + amp * 2.2);
     const glowColor = this.#tone === 'blue' ? '143,184,230' : '242,210,122';
     glow.addColorStop(0, `rgba(${glowColor},${0.08 + level * 0.45})`);
     glow.addColorStop(1, `rgba(${glowColor},0)`);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy, r0 + maxLen * 1.6, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r0 + amp * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Radial bars.
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(2, stage * 0.009);
-    for (let i = 0; i < BAR_COUNT; i++) {
-      const a = (i / BAR_COUNT) * Math.PI * 2 - Math.PI / 2;
-      const len = 3 + this.#bars[i] * maxLen;
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      ctx.strokeStyle = i % 2 === 0 ? COLORS.blue : COLORS.yellow;
-      ctx.globalAlpha = 0.55 + this.#bars[i] * 0.45;
-      ctx.beginPath();
-      ctx.moveTo(cx + cos * r0, cy + sin * r0);
-      ctx.lineTo(cx + cos * (r0 + len), cy + sin * (r0 + len));
+    // Fine wave lines.
+    const seconds = this.#t / 1000;
+    const rippleAmp = active ? 0.07 + level * 0.12 : 0.05;
+    ctx.lineJoin = 'round';
+    for (const line of WAVE_LINES) {
+      this.#traceWave(cx, cy, r0 + line.offset * stage, amp, line, seconds, rippleAmp);
+      ctx.strokeStyle = line.color;
+      ctx.globalAlpha = line.alpha;
+      ctx.lineWidth = Math.max(1, stage * line.width);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -104,6 +121,57 @@ export class VisualizerView {
       const y = cy + Math.sin(heart.angle) * heart.dist;
       this.#drawHeart(x, y, heart.size * (0.6 + heart.life * 0.4), heart.color, Math.min(1, heart.life * 1.6));
     }
+  }
+
+  /**
+   * Build one smooth closed wave path (stroked by the caller).
+   * Radius = base + music (interpolated bands) + a gentle travelling ripple. O(WAVE_POINTS).
+   * @param {number} cx
+   * @param {number} cy
+   * @param {number} base
+   * @param {number} amp
+   * @param {WaveLine} line
+   * @param {number} seconds
+   * @param {number} rippleAmp
+   */
+  #traceWave(cx, cy, base, amp, line, seconds, rippleAmp) {
+    const ctx = this.#ctx;
+    const rotation = seconds * line.spin - Math.PI / 2;
+    /** @type {Array<[number, number]>} */
+    const pts = [];
+    for (let i = 0; i < WAVE_POINTS; i++) {
+      const u = i / WAVE_POINTS;                       // 0..1 around the circle
+      const theta = u * Math.PI * 2;
+      const music = this.#sampleBars(u + line.shift / (Math.PI * 2));
+      const ripple = Math.sin(theta * line.ripples + seconds * line.speed) * rippleAmp;
+      const r = base + (music * line.gain + ripple) * amp;
+      const a = theta + rotation;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    // Quadratic curves through midpoints → a silky, continuous line.
+    ctx.beginPath();
+    const last = pts[pts.length - 1];
+    ctx.moveTo((last[0] + pts[0][0]) / 2, (last[1] + pts[0][1]) / 2);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const n = pts[(i + 1) % pts.length];
+      ctx.quadraticCurveTo(p[0], p[1], (p[0] + n[0]) / 2, (p[1] + n[1]) / 2);
+    }
+    ctx.closePath();
+  }
+
+  /**
+   * Smoothly interpolated band value at a position 0..1 around the circle (wraps).
+   * @param {number} u
+   * @returns {number}
+   */
+  #sampleBars(u) {
+    const pos = (((u % 1) + 1) % 1) * BAR_COUNT;
+    const i0 = Math.floor(pos) % BAR_COUNT;
+    const i1 = (i0 + 1) % BAR_COUNT;
+    const f = pos - Math.floor(pos);
+    const t = (1 - Math.cos(f * Math.PI)) / 2;        // cosine easing between bands
+    return this.#bars[i0] * (1 - t) + this.#bars[i1] * t;
   }
 
   /**

@@ -46,31 +46,35 @@ export class AudioService extends EventEmitter {
   }
 
   /**
-   * MUST be called synchronously inside a user gesture (tap/click).
-   * Creates the audio graph and "primes" the element so later play() calls
-   * are allowed without another tap.
-   * @param {string} firstSrc
-   * @returns {Promise<void>}
+   * Start buffering a track before the user has tapped (e.g. while the intro is showing),
+   * so the first song is ready by the time the record lands.
+   * @param {string} src
    */
-  async unlock(firstSrc) {
-    this.#el.src = firstSrc;
-    // Kick off play() in the same tick as the gesture — this is what browsers check.
-    const primed = this.#el.play();
+  prepare(src) {
+    if (this.#el.getAttribute('src') === src) return;
+    this.#el.src = src;
+    this.#el.load();
+  }
+
+  /**
+   * MUST be called synchronously inside a user gesture (tap/click).
+   * Builds the audio graph and "unlocks" the element so later play() calls are
+   * allowed without another tap. Fully synchronous: it never waits for the
+   * network, so the opening animation is never held up by a slow download.
+   */
+  unlock() {
     try {
       this.#buildGraph();
       this.#setGain(0, 0);
-      await this.#ctx?.resume();
+      void this.#ctx?.resume().catch(() => { /* resumed again on play() */ });
     } catch (err) {
       console.warn('[AudioService] Web Audio unavailable, continuing without visuals.', err);
     }
-    try {
-      await primed;
-    } catch (err) {
-      // Priming can fail if the file is slow/missing; the real play() later reports properly.
-      console.warn('[AudioService] prime failed', err);
-    }
+    // play() inside the gesture is what browsers record as "allowed"; pausing straight
+    // away keeps that permission without waiting for any audio to buffer.
+    const primed = this.#el.play();
     this.#el.pause();
-    try { this.#el.currentTime = 0; } catch { /* not seekable yet */ }
+    primed?.catch(() => { /* AbortError from the immediate pause is expected */ });
   }
 
   #buildGraph() {
@@ -112,8 +116,10 @@ export class AudioService extends EventEmitter {
       el.addEventListener('canplay', onReady);
       el.addEventListener('error', onError);
 
-      const absolute = new URL(src, document.baseURI).href;
-      if (el.src !== absolute) {
+      const sameSrc = el.getAttribute('src') === src;
+      if (sameSrc && el.error) { onError(); return; }     // already failed while preparing
+
+      if (!sameSrc) {
         el.src = src;
         el.load();
       } else {

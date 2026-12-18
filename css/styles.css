@@ -75,11 +75,11 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
 /* Slow light rays behind the turntable; brighten with the bass. */
 .bg__ray {
   position: absolute; left: 50%; top: 42%;
-  width: 170vmax; height: 170vmax;
+  width: 115vmin; height: 115vmin;
   translate: -50% -50%;
   background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.55) 0deg 3deg, transparent 3deg 12deg);
-  -webkit-mask: radial-gradient(circle, #000 0%, transparent 42%);
-          mask: radial-gradient(circle, #000 0%, transparent 42%);
+  -webkit-mask: radial-gradient(circle closest-side, #000 0%, transparent 100%);
+          mask: radial-gradient(circle closest-side, #000 0%, transparent 100%);
   opacity: calc(0.18 + var(--pulse) * 0.7);
   animation: rays 120s linear infinite;
   will-change: transform;
@@ -159,8 +159,7 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
   display: grid; place-items: center;
   overflow: hidden;
 }
-.intro__sleeve-side { position: absolute; top: 10px; left: 12px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); opacity: 0.7; }
-.intro__sleeve-for { font-family: var(--font-script); font-size: clamp(1.9rem, 8vw, 2.7rem); color: var(--ink); }
+.intro__sleeve-for { font-family: var(--font-script); font-size: clamp(1.8rem, 7.5vw, 2.5rem); line-height: 1.15; padding: 0 12%; text-align: center; color: var(--ink); }
 .intro__sleeve-heart { position: absolute; bottom: 10px; right: 14px; color: var(--yellow-deep); font-size: 1.1rem; }
 
 .intro__line {
@@ -172,29 +171,20 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
   color: var(--ink);
   animation: soft-in 1.4s var(--ease-out) both 0.2s;
 }
-.intro__hint {
-  margin: 0;
-  display: inline-flex; align-items: center; gap: 10px;
-  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft);
-  animation: soft-in 1.4s var(--ease-out) both 0.8s;
-}
-.intro__hint-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow-deep); box-shadow: 0 0 0 0 rgba(201, 154, 46, 0.6); animation: ping 1.8s ease-out infinite; }
-@keyframes ping { 70%, 100% { box-shadow: 0 0 0 12px rgba(201, 154, 46, 0); } }
 @keyframes soft-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* Opening sequence */
 .intro.is-opening { cursor: default; }
 .intro.is-opening .intro__record { animation: record-out 1.3s var(--ease-swing) forwards; }
 .intro.is-opening .intro__sleeve { animation: sleeve-out 1s var(--ease-out) forwards 0.15s; }
-.intro.is-opening .intro__line,
-.intro.is-opening .intro__hint { animation: float-away 0.7s ease-in forwards; }
+.intro.is-opening .intro__line { animation: float-away 0.7s ease-in forwards; }
 @keyframes record-out {
   0%   { transform: translateX(22%) rotate(0); }
   45%  { transform: translateX(0%) rotate(160deg) scale(1.08); }
   100% { transform: translateX(0%) rotate(540deg) scale(1.25); }
 }
 @keyframes sleeve-out { to { transform: translate(-60%, 10%) rotate(-14deg); opacity: 0; } }
-@keyframes float-away { to { opacity: 0; transform: translateY(-20px); filter: blur(6px); } }
+@keyframes float-away { to { opacity: 0; transform: translateY(-20px); } }
 
 /* ==========================================================================
    APP SHELL + LAYOUT
@@ -209,11 +199,13 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
   grid-template-areas: 'top' 'hero' 'stage' 'now' 'list';
   row-gap: 14px;
   pointer-events: none;
-  clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%));
-  transition: clip-path 0.95s cubic-bezier(0.7, 0, 0.2, 1);
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.8s ease, transform 1s var(--ease-out), visibility 0s linear 0.8s;
 }
-.app.is-visible { pointer-events: auto; clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 50%)); }
-.app.is-revealed { clip-path: none; transition: none; }
+.app.is-visible { pointer-events: auto; visibility: visible; opacity: 1; transform: none; transition: opacity 0.8s ease, transform 1s var(--ease-out); }
+.app.is-revealed { transform: none; transition: none; }
 
 .topbar { grid-area: top; }
 .hero { grid-area: hero; }
@@ -247,20 +239,12 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
 }
 
 /* ---------- Top bar ---------- */
-.topbar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 0.08em; }
-.topbar__mark { font-weight: 700; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; font-size: 11px; letter-spacing: 0.08em; }
 .topbar__nav { display: flex; gap: clamp(12px, 3vw, 28px); text-transform: uppercase; color: var(--ink); }
 .topbar__nav .is-active { color: var(--blue-deep); }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; text-align: center; padding-top: 4px; }
-.hero__ornament { width: min(100%, 420px); opacity: .55; height: auto; display: block; margin: 0 auto; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -62%); }
-.vine path, .vine ellipse, .vine circle { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; }
-.vine ellipse { fill: var(--blue-mid); stroke: none; }
-.vine circle { fill: var(--yellow-deep); stroke: none; }
-.vine path { stroke-dasharray: 260; stroke-dashoffset: 260; }
-.app.is-visible .vine path { animation: draw 2.2s var(--ease-out) forwards 0.8s; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 
 .hero__title {
   position: relative;
@@ -287,11 +271,9 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
 @keyframes shimmer { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0% 0; } }
 @keyframes write { to { clip-path: inset(-20% -5% -20% -5%); } }
 
-.hero__sub { position: relative; margin: 6px 0 0; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-soft); white-space: pre-wrap; }
 
 @media (min-width: 960px) {
   .hero { text-align: left; padding-top: 8px; }
-  .hero__ornament { left: 0; transform: translate(-6%, -60%); opacity: 1; }
   .hero__title { font-size: clamp(4rem, 6.5vw, 6rem); padding-left: 0.3em; }
 }
 
@@ -309,13 +291,6 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
 
 .stage__viz { position: absolute; inset: -15%; width: 130%; height: 130%; pointer-events: none; }
 
-.stage__ring { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; pointer-events: none; }
-.ring__track { fill: none; stroke: var(--blue-mid); stroke-width: 0.35; opacity: 0.7; }
-.ring__progress { fill: none; stroke: var(--yellow-deep); stroke-width: 0.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
-[data-ref='ringDot'] { transform-origin: 50px 50px; }
-.ring__dot { fill: var(--yellow-deep); stroke: var(--paper); stroke-width: 0.5; }
-.app.is-playing .ring__dot { animation: dot-glow 1.6s ease-in-out infinite; }
-@keyframes dot-glow { 50% { r: 2.1; } }
 
 .record-pulse { position: absolute; inset: 5.5%; will-change: transform; }
 .record { position: absolute; inset: 0; }
@@ -415,10 +390,7 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
    NOW PLAYING
    ========================================================================== */
 .now { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
-.now__meta { margin: 0 0 4px; display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
 .now__title { margin: 0; font-size: clamp(1.35rem, 5.5vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.now__artist { margin: 0; color: var(--ink-soft); font-size: 12px; letter-spacing: 0.04em; }
-.now__note { margin: 4px 0 0; font-family: var(--font-hand); font-size: 1.35rem; line-height: 1.1; color: var(--blue-deep); }
 
 @media (min-width: 960px) {
   .now { align-items: flex-start; text-align: left; }
@@ -495,7 +467,6 @@ html[data-tone='blue'] .bg__blob--blue { --base: 1.15; opacity: 0.9; }
 
 .track__text { display: flex; flex-direction: column; min-width: 0; }
 .track__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.track__artist { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track__dur { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
 /* ==========================================================================

@@ -39,13 +39,11 @@ export class IntroView {
         <div class="intro__sleeve-wrap" aria-hidden="true">
           <div class="intro__record"><div class="intro__record-label"></div></div>
           <div class="intro__sleeve">
-            <span class="intro__sleeve-side">side A · vol. 1</span>
             <span class="intro__sleeve-for">for ${escapeHtml(to)}</span>
             <span class="intro__sleeve-heart">♡</span>
           </div>
         </div>
         <h1 class="intro__line">${escapeHtml(introLine)}</h1>
-        <p class="intro__hint"><span class="intro__hint-dot"></span>tap anywhere to open</p>
       </div>`;
     this.#root.setAttribute('role', 'button');
     this.#root.setAttribute('tabindex', '0');
@@ -79,7 +77,7 @@ export class IntroView {
     this.#root.classList.add('is-opening');
     this.#root.removeAttribute('role');
     this.#root.setAttribute('aria-hidden', 'true');
-    await new Promise((r) => setTimeout(r, prefersReducedMotion() ? 150 : 1300));
+    await new Promise((r) => setTimeout(r, prefersReducedMotion() ? 150 : 1100));
   }
 
   /** Remove from the page once the player has been revealed. */

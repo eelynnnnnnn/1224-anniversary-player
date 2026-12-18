@@ -3,7 +3,7 @@ import { escapeHtml, seededBars, prefersReducedMotion, clamp } from '../core/uti
 
 /** @typedef {import('../models/playlist.model.js').Track} Track */
 
-const RPM_DEG_PER_SEC = 200;   // 33⅓ rpm
+const RPM_DEG_PER_SEC = 72;    // a slow, dreamy 12 rpm (a real 33⅓ rpm record is 200°/s)
 const SPIN_EASE = 2.6;         // higher = snappier spin-up / spin-down
 const WAVE_BARS = 46;
 const ARM_MS = 650;
@@ -47,11 +47,10 @@ export class PlayerView {
   // ───────────────────────── Rendering ─────────────────────────
 
   /**
-   * @param {{ title: string, subtitle: string, daysText: string | null, finaleMessage: string, from: string }} meta
+   * @param {{ title: string, daysText: string | null, finaleMessage: string, from: string }} meta
    */
-  renderMeta({ title, subtitle, daysText, finaleMessage, from }) {
+  renderMeta({ title, daysText, finaleMessage, from }) {
     this.#el.title.textContent = title;
-    this.#el.subtitle.textContent = subtitle;
     this.#el.finaleTitle.textContent = title;
     this.#el.finaleMsg.textContent = finaleMessage;
     this.#el.finaleFrom.textContent = `— ${from}`;
@@ -73,7 +72,6 @@ export class PlayerView {
             : ''}<span class="track__mini-disc"></span></span>
           <span class="track__text">
             <span class="track__title">${escapeHtml(t.title)}</span>
-            <span class="track__artist">${escapeHtml(t.artist)}</span>
           </span>
           <span class="track__dur" data-dur>--:--</span>
         </button>
@@ -105,11 +103,8 @@ export class PlayerView {
     document.documentElement.dataset.tone = track.label; // background + accents follow the label colour
     this.#el.discNum.textContent = `${track.number}.`;
     this.#el.discTitle.textContent = track.title;
-    this.#el.position.textContent = `${track.number} / ${String(total).padStart(2, '0')}`;
+    this.#el.nowTitle.setAttribute('aria-label', `Song ${track.number} of ${total}: ${track.title}`);
     this.#swapText(this.#el.nowTitle, track.title);
-    this.#swapText(this.#el.nowArtist, track.artist);
-    this.#swapText(this.#el.nowNote, track.note);
-    this.#el.nowNote.hidden = !track.note;
     this.#renderWave(track.title + track.src);
     this.#lastCur = '';
     this.#lastWaveFill = -1;
@@ -120,7 +115,6 @@ export class PlayerView {
       row.classList.toggle('is-active', active);
       row.querySelector('button')?.setAttribute('aria-current', active ? 'true' : 'false');
     });
-    this.#rows[track.index]?.scrollIntoView({ block: 'nearest', behavior: this.#reduced ? 'auto' : 'smooth' });
   }
 
   /**
@@ -160,8 +154,6 @@ export class PlayerView {
       this.#lastWaveFill = fill;
       this.#waveBars.forEach((bar, i) => bar.classList.toggle('is-on', i < fill));
     }
-    this.#el.ringProgress.style.strokeDashoffset = String(100 - f * 100);
-    this.#el.ringDot.style.transform = `rotate(${f * 360}deg)`;
   }
 
   /**
@@ -211,10 +203,10 @@ export class PlayerView {
     this.#el.spinTitle.textContent = track.title;
     this.#spinCardAnim?.cancel();
     this.#spinCardAnim = this.#el.spinCard.animate([
-      { opacity: 0, transform: 'translate(-50%, -30%) scale(.92)', filter: 'blur(6px)' },
-      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', filter: 'blur(0)', offset: 0.18 },
-      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', filter: 'blur(0)', offset: 0.78 },
-      { opacity: 0, transform: 'translate(-50%, -70%) scale(1.04)', filter: 'blur(4px)' },
+      { opacity: 0, transform: 'translate(-50%, -30%) scale(.92)' },
+      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.18 },
+      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.78 },
+      { opacity: 0, transform: 'translate(-50%, -70%) scale(1.04)' },
     ], { duration: this.#reduced ? 1200 : 2600, easing: 'ease-out', fill: 'forwards' });
   }
 
@@ -225,7 +217,7 @@ export class PlayerView {
     this.#root.classList.add('is-visible');
     this.#root.removeAttribute('aria-hidden');
     await new Promise((r) => setTimeout(r, this.#reduced ? 50 : 1000));
-    this.#root.classList.add('is-revealed'); // drop the reveal clip-path so long pages scroll freely
+    this.#root.classList.add('is-revealed');
   }
 
   /**
