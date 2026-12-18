@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fffaf0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Happy Anniversary</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💿</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="bg__blob bg__blob--blue"></span>
+    <span class="bg__blob bg__blob--yellow"></span>
+    <span class="bg__ray"></span>
+  </div>
+  <canvas class="fx fx--back" id="fx-back" aria-hidden="true"></canvas>
+  <canvas class="fx fx--front" id="fx-front" aria-hidden="true"></canvas>
+
+  <!-- ───────── Intro (rendered by IntroView) ───────── -->
+  <section id="intro" class="intro"></section>
+
+  <!-- ───────── Player (static template, driven by PlayerView) ───────── -->
+  <main id="app" class="app" aria-hidden="true">
+    <header class="topbar">
+      <span class="topbar__mark">A/1</span>
+      <nav class="topbar__nav" aria-label="Sections">
+        <span>our songs</span>
+        <span data-ref="days" hidden></span>
+        <span class="is-active">tracklist</span>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <svg class="hero__ornament" viewBox="0 0 420 130" aria-hidden="true">
+        <g class="vine">
+          <path d="M8 78 C 30 30, 78 22, 104 52 C 118 70, 104 92, 84 86 C 70 81, 74 62, 90 64" />
+          <path d="M40 60 C 46 44, 60 38, 70 42" />
+          <path d="M104 52 C 120 40, 132 42, 140 50" />
+          <ellipse cx="66" cy="38" rx="7" ry="3" transform="rotate(-30 66 38)" />
+          <ellipse cx="36" cy="58" rx="6" ry="2.6" transform="rotate(-60 36 58)" />
+          <ellipse cx="140" cy="48" rx="6" ry="2.6" transform="rotate(25 140 48)" />
+          <circle cx="22" cy="40" r="2" /><circle cx="150" cy="30" r="1.6" /><circle cx="118" cy="100" r="1.6" />
+        </g>
+        <g class="vine" transform="translate(420 0) scale(-1 1)">
+          <path d="M8 78 C 30 30, 78 22, 104 52 C 118 70, 104 92, 84 86 C 70 81, 74 62, 90 64" />
+          <path d="M40 60 C 46 44, 60 38, 70 42" />
+          <path d="M104 52 C 120 40, 132 42, 140 50" />
+          <ellipse cx="66" cy="38" rx="7" ry="3" transform="rotate(-30 66 38)" />
+          <ellipse cx="36" cy="58" rx="6" ry="2.6" transform="rotate(-60 36 58)" />
+          <ellipse cx="140" cy="48" rx="6" ry="2.6" transform="rotate(25 140 48)" />
+          <circle cx="22" cy="40" r="2" /><circle cx="150" cy="30" r="1.6" /><circle cx="118" cy="100" r="1.6" />
+        </g>
+      </svg>
+      <h1 class="hero__title" data-ref="title">Happy Anniversary</h1>
+      <p class="hero__sub" data-ref="subtitle"></p>
+    </section>
+
+    <section class="stage-wrap">
+      <div class="stage">
+        <canvas class="stage__viz" data-ref="canvas" aria-hidden="true"></canvas>
+        <svg class="stage__ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="ring__track" cx="50" cy="50" r="48.5" />
+          <circle class="ring__progress" data-ref="ringProgress" cx="50" cy="50" r="48.5" pathLength="100" />
+          <g data-ref="ringDot"><circle class="ring__dot" cx="98.5" cy="50" r="1.5" /></g>
+        </svg>
+        <div class="record-pulse" data-ref="pulse">
+          <div class="record" data-ref="record" data-label="blue">
+            <div class="disc" data-ref="disc">
+              <div class="disc__label">
+                <span class="disc__num" data-ref="discNum">01.</span>
+                <span class="disc__title" data-ref="discTitle"></span>
+                <span class="disc__sub">happy anniversary</span>
+                <span class="disc__hole"></span>
+              </div>
+            </div>
+            <div class="disc__sheen"></div>
+          </div>
+        </div>
+        <div class="spin-card" data-ref="spinCard" aria-hidden="true">
+          <span class="spin-card__num" data-ref="spinNum"></span>
+          <span class="spin-card__title" data-ref="spinTitle"></span>
+        </div>
+        <div class="tonearm" data-ref="tonearm" aria-hidden="true">
+          <svg viewBox="0 0 100 260" data-ref="tonearmSvg">
+            <rect class="tonearm__weight" x="60" y="0" width="20" height="16" rx="4" />
+            <path class="tonearm__arm" d="M70 34 L 66 206" />
+            <path class="tonearm__head" d="M60 202 L 74 206 L 62 240 L 48 236 Z" />
+            <circle class="tonearm__base" cx="70" cy="34" r="20" />
+            <circle class="tonearm__pivot" cx="70" cy="34" r="8" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="now" aria-live="polite">
+      <p class="now__meta">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        now playing · <span data-ref="position">01 / 01</span>
+      </p>
+      <h2 class="now__title" data-ref="nowTitle"></h2>
+      <p class="now__artist" data-ref="nowArtist"></p>
+      <p class="now__note" data-ref="nowNote"></p>
+      <div class="wave">
+        <span class="wave__time" data-ref="timeCur">0:00</span>
+        <div class="wave__bars" data-ref="wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <span class="wave__time" data-ref="timeDur">--:--</span>
+      </div>
+      <div class="controls">
+        <button class="ctl" data-ref="prev" aria-label="Previous song">
+          <svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z" /></svg>
+        </button>
+        <button class="ctl ctl--main" data-ref="toggle" aria-label="Pause">
+          <svg class="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" /></svg>
+        </button>
+        <button class="ctl" data-ref="next" aria-label="Next song">
+          <svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="list">
+      <h3 class="list__heading">our songs</h3>
+      <ol class="tracks" data-ref="tracks"></ol>
+    </section>
+
+    <div class="overlay" data-ref="resume" hidden>
+      <button class="overlay__card overlay__card--tap" data-ref="resumeBtn">
+        <span class="overlay__script">one more tap</span>
+        <span class="overlay__mono">to keep the music going ♡</span>
+      </button>
+    </div>
+
+    <div class="overlay" data-ref="finale" hidden>
+      <div class="overlay__card">
+        <span class="overlay__script" data-ref="finaleTitle">Happy Anniversary</span>
+        <p class="overlay__msg" data-ref="finaleMsg"></p>
+        <p class="overlay__from" data-ref="finaleFrom"></p>
+        <button class="pill" data-ref="finaleBtn">play it again ♡</button>
+      </div>
+    </div>
+
+    <div class="toast" data-ref="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <noscript><p class="noscript">This little gift needs JavaScript turned on ♡</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
